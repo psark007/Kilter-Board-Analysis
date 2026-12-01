@@ -4,23 +4,27 @@
 **Architecture:**
 - Input: 48 features
 - Hidden layers: [256, 128, 64]
-- Dropout rate: 0.2
+- Dropout rate: 0.1
 - Total parameters: 54,657
+
+**Selection:**
+- Six configurations compared on deterministic 25% UUID-grouped training and validation subsets.
+- Selected by subset validation MAE, then retrained on the full training partition.
 
 **Training:**
 - Optimizer: Adam (lr=0.001)
 - Early stopping: 25 epochs patience
-- Best epoch: 109
+- Best epoch: 57
 
 **Test Set Performance:**
-- MAE: 1.885
-- RMSE: 2.401
-- R²: 0.644
-- Accuracy within ±1 grade: 33.1%
-- Accuracy within ±2 grades: 60.8%
-- Exact grouped V-grade accuracy: 27.1%
-- Accuracy within ±1 V-grade: 69.4%
-- Accuracy within ±2 V-grades: 89.5%
+- MAE: 1.896
+- RMSE: 2.429
+- R²: 0.631
+- Accuracy within ±1 grade: 33.2%
+- Accuracy within ±2 grades: 61.3%
+- Exact grouped V-grade accuracy: 28.4%
+- Accuracy within ±1 V-grade: 68.7%
+- Accuracy within ±2 V-grades: 89.1%
 
 **Key Findings:**
 1. The neural network is competitive, but not clearly stronger than the best tree-based baseline.

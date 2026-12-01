@@ -1,35 +1,23 @@
-
 ### Model Performance Summary
 
-| Model | MAE | RMSE | R² | Within ±1 | Within ±2 | Exact V | Within ±1 V |
-|-------|-----|------|----|-----------|-----------|---------|-------------|
-| Linear Regression | 2.088 | 2.670 | 0.560 | 30.1% | 55.9% | 25.9% | 64.8% |
-| Ridge Regression | 2.088 | 2.670 | 0.560 | 30.0% | 55.9% | 25.9% | 64.8% |
-| Lasso Regression | 2.089 | 2.672 | 0.559 | 29.9% | 55.9% | 25.9% | 64.8% |
-| Random Forest (Tuned) | 1.846 | 2.375 | 0.652 | 34.8% | 62.4% | 29.6% | 69.7% |
+Evaluation uses a climb UUID grouped split, so every angle for a climb stays in the same partition.
+
+| Model | MAE | RMSE | R² | Within ±1 | Within ±2 | Exact V | Within ±1 V | Within ±2 V |
+|-------|-----|------|----|-----------|-----------|---------|-------------|-------------|
+| Linear Regression | 2.077 | 2.655 | 0.559 | 30.3% | 56.4% | 26.3% | 64.9% | 86.1% |
+| Ridge Regression | 2.080 | 2.659 | 0.557 | 30.2% | 56.4% | 26.2% | 64.9% | 86.1% |
+| Lasso Regression | 2.080 | 2.660 | 0.557 | 30.2% | 56.3% | 26.2% | 64.8% | 86.1% |
+| Random Forest (Tuned) | 1.970 | 2.514 | 0.604 | 32.0% | 59.1% | 27.2% | 67.0% | 87.8% |
+| Gradient Boosting | 1.894 | 2.425 | 0.632 | 33.3% | 61.2% | 28.4% | 68.7% | 89.0% |
 
 ### Key Findings
 
-1. **Tree-based models remain strongest on this structured feature set.**
-   - Random Forest (Tuned) achieves the best overall balance of MAE, RMSE, and grouped V-grade performance.
-   - Linear models remain useful baselines but leave clear nonlinear signal unexplained.
-
-2. **Fine-grained difficulty prediction is meaningfully harder than grouped grade prediction.**
-   - On the held-out test set, the best model is within ±1 fine-grained difficulty score 34.8% of the time.
-   - The same model is within ±1 grouped V-grade 69.7% of the time.
-
-3. **This gap is expected and informative.**
-   - Small numeric errors often stay inside the same or adjacent V-grade buckets.
-   - The model captures broad difficulty bands more reliably than exact score distinctions.
-
-4. **The project’s main predictive takeaway is practical rather than perfect.**
-   - The models are not exact grade replicators.
-   - They are reasonably strong at placing climbs into the correct neighborhood of difficulty.
-
-### Portfolio Interpretation
-
-From a modelling perspective, this project shows:
-- feature engineering grounded in domain structure,
-- comparison of linear and nonlinear models,
-- honest evaluation on a held-out test set,
-- and the ability to translate raw regression performance into climbing-relevant grouped V-grade metrics.
+1. **Gradient Boosting leads the classical-model comparison on this split.**
+   - It has the lowest MAE and strongest R² among the models in this notebook.
+   - The tuned Random Forest improves on linear baselines, while Gradient Boosting performs better on this held-out set.
+2. **Fine-grained difficulty prediction remains harder than grouped grade prediction.**
+   - Gradient Boosting is within ±1 numeric difficulty score 33.3% of the time.
+   - It is within ±1 grouped V-grade 68.7% of the time.
+3. **Gradient Boosting and the neural network are nearly tied.**
+   - The separate neural-network run reports MAE 1.896, RMSE 2.429, and 68.7% within ±1 V-grade.
+   - Small numeric difficulty errors often remain within one grouped V-grade.

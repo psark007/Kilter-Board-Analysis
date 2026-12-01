@@ -1,4 +1,4 @@
-**Disclaimer**: All the analysis and modelling was done before the great data reset of 2026-03-31 (with data that was updated 2026-01-22). 
+**Disclaimer**: All the analysis and modelling was done before the great data reset of 2026-03-31 (with data that was updated 2026-01-22).
 
 # Kilter Board: Predicting Climbing Route Difficulty from Board Data
 
@@ -289,41 +289,30 @@ This confirms that **difficulty is strongly tied to spatial arrangement and move
 ![RF Predicted vs Actual](images/05_predictive_modelling/random_forest_predictions.png)
 ![NN Predicted vs Actual](images/06_deep_learning/neural_network_predictions.png)
 
-### Results (in terms of V-grade)
-Both the RF and NN models performed similarly.
-* **~70% within ±1 V-grade (~36% within ±1 difficulty score)**
-* **~90% within ±2 V-grade (~65% within ±2 difficulty scores)**
+### Evaluation and tuning procedure
 
-In earlier experiements, we were able to achieve ~83% within one V-grade and ~96% within 2. However, that setup used hold-difficulties from notebook 03 derived from climbing grades, creating leakage. This result is more realistic and more independent: the model relies purely on spatial and structural information, without access to hold-based information or beta.
+All angle-specific rows for one climb UUID stay in the same partition. The predictive-modeling and deep-learning notebooks share a held-out test set of **34,822 climbs across 58,037 climb-angle rows**. Notebook 05 trains on the other 139,288 climbs; notebook 06 divides its remaining climbs into 111,430 training and 27,858 validation climbs.
 
-This demonstrates that a substantial portion of climbing difficulty can be attributed to geometry and movement constraints. 
+The models use 48 geometry and movement features. For architecture selection, notebook 06 retains the six configurations used for TB2 and compares them on deterministic 25% UUID-grouped subsets of the training and validation partitions. The search uses batch size 256, a 40-epoch cap, and early stopping after 6 unimproved epochs. Each candidate is restored to its best validation-loss checkpoint. The selected configuration ([256, 128, 64] hidden units, 0.1 dropout, learning rate 0.001) is then initialized from scratch and trained on the full training partition, with the full validation partition controlling early stopping. The test set is used only for final evaluation.
 
-### Interpretation
+The table reports performance on test angle rows. “Within ±1/±2 difficulty” refers to the numeric difficulty score; V-grade metrics compare grouped V grades.
 
-* Models capture meaningful trends
-* Exact prediction is difficult due to:
+| Model | MAE | RMSE | R² | Within ±1 difficulty | Within ±2 difficulty | Exact V-grade | Within ±1 V-grade | Within ±2 V-grades |
+|-------|----:|-----:|---:|---------------------:|---------------------:|---------------:|------------------:|-------------------:|
+| Linear Regression | 2.077 | 2.655 | 0.559 | 30.3% | 56.4% | 26.3% | 64.9% | 86.1% |
+| Ridge Regression | 2.080 | 2.659 | 0.557 | 30.2% | 56.4% | 26.2% | 64.9% | 86.1% |
+| Lasso Regression | 2.080 | 2.660 | 0.557 | 30.2% | 56.3% | 26.2% | 64.8% | 86.1% |
+| Tuned Random Forest | 1.970 | 2.514 | 0.604 | 32.0% | 59.1% | 27.2% | 67.0% | 87.8% |
+| Gradient Boosting | 1.894 | 2.425 | 0.632 | 33.3% | 61.2% | 28.4% | 68.7% | 89.0% |
+| Neural Network | 1.896 | 2.429 | 0.631 | 33.2% | 61.3% | 28.4% | 68.7% | 89.1% |
 
-  * subjective grading
-  * missing beta (movement sequences)
-  * climber variability
+Gradient Boosting and the neural network performed almost identically. Gradient Boosting had slightly lower MAE and RMSE; the neural network was marginally better within ±2 V-grades. Both were within ±1 V-grade on 68.7% of test angle rows. Exact grouped V-grade accuracy was 28.4% for both.
 
----
+These results use the leakage-free geometry and movement feature set described above. Earlier experiments with globally computed hold-difficulty features derived from climb grades leaked target information and are not comparable.
 
-# Results Summary
+### Results Summary
 
-| Metric             | Performance |
-| ------------------ | ----------- |
-| Within ±1 V-grade  | ~70%        |
-| Within ±2 V-grades | ~90%        |
-
-The model can still predict subgrades (e.g., V3 contains 6a and 6a+), but it is not as accurate.
-
-| Metric             | Performance |
-| ------------------ | ----------- |
-| Within ±1 difficulty-grade  | ~36%        |
-| Within ±2 difficulty-grades | ~65%        |
-
----
+On the UUID-grouped test set, the strongest models were within ±1 V-grade on about **69%** of angle rows and within ±2 V-grades on about **89%**. Exact grouped V-grade accuracy was about **28%**.
 
 # Limitations
 
